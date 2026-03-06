@@ -13,11 +13,23 @@ public class TermChar {
 
     TermChar(){
         this.isEmpty = true;
+        this.attr = new TermAttribute();
     }
 
     TermChar(char val) {
         this.val = val;
         this.isEmpty = false;
+        this.attr = new TermAttribute();
+    }
+    TermChar(char val, TermAttribute attr) {
+        this.val = val;
+        this.isEmpty = false;
+        this.attr = attr;
+    }
+
+    TermChar(TermAttribute attr) {
+        this.attr = attr;
+        this.isEmpty = true;
     }
     
     boolean isEmpty() {
@@ -36,8 +48,6 @@ public class TermChar {
         this.val = val;
     }
 
-    TermColor foreground;
-    TermColor background;
-    StyleFlags flags;
+    TermAttribute attr;
 } 
  
