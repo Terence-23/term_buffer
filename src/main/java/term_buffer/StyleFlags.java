@@ -1,4 +1,4 @@
-package test_buffer;
+package term_buffer;
 
 /** 
  * Style flags for a terminal character supports any combination of bold, italic and underlined. 

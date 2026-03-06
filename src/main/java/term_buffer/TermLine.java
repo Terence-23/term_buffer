@@ -7,6 +7,26 @@ import java.util.Collection;
 
 public class TermLine extends ArrayList<TermChar> {
 
+    TermLine() {
+        super();
+    }
+    TermLine(String txt, TermAttribute attr) {
+        super(txt.length());
+
+        for (int i = 0; i < txt.length(); ++i) {
+            char c = txt.charAt(i);
+            this.add(new TermChar(c, attr));
+        }
+
+    }
+    TermLine(ArrayList<TermChar> chars){
+        super(chars.size());
+        for (TermChar termChar : chars) {
+            this.add(termChar);
+            
+        }
+    }
+
     ArrayList<TermChar> insertWithOverflow(
             ArrayList<TermChar> chars, 
             int max_size, 

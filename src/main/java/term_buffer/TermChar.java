@@ -48,6 +48,6 @@ public class TermChar {
         this.val = val;
     }
 
-    TermAttribute attr;
+    public TermAttribute attr;
 } 
  
