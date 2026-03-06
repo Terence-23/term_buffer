@@ -103,6 +103,26 @@ public class TermLine extends ArrayList<TermChar> {
         return overwriteWithOverflow(chars, max_size, position);
     }
 
+    void fill(TermChar character, int new_size){
+        this.removeRange(0, this.size());
+        this.ensureCapacity(new_size);
+        for(int i = 0; i < new_size; ++i) { 
+            this.add(character);
+        }
+    }
+
+    @Override
+    public String toString() {
+        StringBuffer out = new StringBuffer(this.size());
+        for (TermChar c : this) {
+            // ignore empty characters in the text of each line
+            if (!c.isEmpty()) {
+                out.append(c.getVal());
+            } 
+        }
+        return out.toString();
+    }
+
 }
 
 
