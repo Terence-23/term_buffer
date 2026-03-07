@@ -2,6 +2,7 @@ package term_buffer;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 
 
@@ -19,7 +20,7 @@ public class TermLine extends ArrayList<TermChar> {
         }
 
     }
-    TermLine(ArrayList<TermChar> chars){
+    TermLine(List<TermChar> chars){
         super(chars.size());
         for (TermChar termChar : chars) {
             this.add(termChar);

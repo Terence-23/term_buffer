@@ -15,23 +15,27 @@ public class TermBuffer{
     int cursor_col = 0;
     int cursor_line = 0;
     TermAttribute current_attr = new TermAttribute();
+    
+    int max_scrollback_size = 1000;
+    ArrayList<TermLine> lines = new ArrayList<>(height);
 
-    void setAttribute(TermAttribute attr) {
+    public void setAttribute(TermAttribute attr) {
         this.current_attr = attr;
     }
-    TermAttribute getCurrentAttr() {
+
+    public TermAttribute getCurrentAttr() {
         return this.current_attr;
     }
 
-    int getCursorLine() {
+    public int getCursorLine() {
         return cursor_line;
     }
     
-    int getCursorColumn(){
+    public int getCursorColumn(){
         return cursor_col;
     }
 
-    void move(CursorDirection dir, int n) {
+    public void moveCursor(CursorDirection dir, int n) {
         int line = cursor_line;
         int col = cursor_col;
 
@@ -54,7 +58,7 @@ public class TermBuffer{
         setCursorPos(line, col);
     }
     //confined to screen size;
-    void setCursorPos(int line, int col) {
+    public void setCursorPos(int line, int col) {
         if (line < 0) {
             line = 0;
         }
@@ -71,10 +75,8 @@ public class TermBuffer{
         this.cursor_line = line;
     }
 
-    int max_scrollback_size = 1000;
-    ArrayList<TermLine> lines = new ArrayList<>(height);
  
-    TermBuffer(int width, int height, int scrollback) {
+    public TermBuffer(int width, int height, int scrollback) {
         this.width = width;
         this.height = height;
         this.max_scrollback_size = scrollback;
@@ -83,7 +85,7 @@ public class TermBuffer{
 
     //(0,0) is the top left corner of the screen therefore 
     //scrollback contents are at negative line addresses.
-    TermChar getTermCharAt(int line, int column) {
+    public TermChar getTermCharAt(int line, int column) {
         if (line > screen_size) {
             throw new IndexOutOfBoundsException("Attempted access after the last line");
         }
@@ -94,11 +96,11 @@ public class TermBuffer{
         return lines.get(lineIndex).get(column);
     }
 
-    char getCharAt(int line, int column) {
+    public char getCharAt(int line, int column) {
         return getTermCharAt(line, column).getVal();
     }
 
-    TermAttribute getTermAttrAt(int line, int column) {
+    public TermAttribute getTermAttrAt(int line, int column) {
         return getTermCharAt(line, column).attr;
     }
 
@@ -110,12 +112,12 @@ public class TermBuffer{
         return lineToString(lines.size() - screen_size + line);
     }
     
-    void clearScreen() {
+    public void clearScreen() {
         this.screen_size = 1;
         this.lines.add(new TermLine());
     }
 
-    void clearAll() {
+    public void clearAll() {
         this.screen_size = 1;
         this.lines.clear();
         this.lines.add(new TermLine());
@@ -137,6 +139,7 @@ public class TermBuffer{
         return String.join("\n", screen);
     }
 
+    //Screen + scrollback
     @Override
     public String toString() { 
         ArrayList<String> screen = new ArrayList<>(lines.size());
@@ -147,7 +150,7 @@ public class TermBuffer{
     }
 
     // adds line at the bottom of screen. Preserves cursor position relative to text.
-    void addLine() {
+    public void addLine() {
         screen_size += 1;
         lines.add(new TermLine());
 
@@ -156,6 +159,69 @@ public class TermBuffer{
             screen_size -= 1;
             cursor_line -= 1;
         }
+    }
+    
+    void handleLineOverflow(ArrayList<TermChar> overflow){
+
+        if (overflow.isEmpty()) { 
+            return; 
+        }
+        //divide overflow into lines
+        ArrayList<TermLine> overflow_lines = new ArrayList<>((overflow.size()) / width + 1);
+        for (int i = 0; i < overflow.size(); i += width) {
+            //divide overflow into chunks of size width. 
+            overflow_lines.add(
+                new TermLine(overflow.subList(i, Math.min(i + width, overflow.size())))
+            );
+        }
+        //insert overflowing lines into buffer
+        for (TermLine l : overflow_lines) {
+            cursor_line++;
+            lines.add(lines.size() - screen_size + cursor_line, l);
+            if (screen_size > height) {
+                cursor_line--;
+                screen_size--;
+            }
+        }
+        //remove lines past scrollback size
+        int num_lines_to_remove = lines.size() - max_scrollback_size - screen_size;
+
+        while (num_lines_to_remove > 0) {
+            num_lines_to_remove--;
+            lines.remove(num_lines_to_remove);
+        }
+        //move cursor to the end of last inserted line
+        cursor_col = overflow_lines.getLast().size();
+    }
+
+    public void writeText(String text) {
+        TermLine current_line = lines.get(lines.size() - screen_size + cursor_line);
+        ArrayList<TermChar> overflow = current_line.overwriteWithOverflow(
+                new TermLine(text, current_attr), 
+                width, 
+                cursor_col
+        );
+        if (overflow.isEmpty()) {
+            cursor_col += text.length();
+            return;
+        }
+        handleLineOverflow(overflow);
+
+    }
+    public void insertText(String text){
+
+        TermLine current_line = lines.get(lines.size() - screen_size + cursor_line);
+        ArrayList<TermChar> overflow = current_line.insertWithOverflow(
+                new TermLine(text, current_attr), 
+                width,
+                cursor_col
+                );
+
+        if (overflow.isEmpty()) {
+            cursor_col += text.length();
+            return;
+        }
+        handleLineOverflow(overflow);
     }
 
 }
