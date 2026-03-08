@@ -33,7 +33,7 @@ public class TermLine extends ArrayList<TermChar> {
             int max_size, 
             int position) {
         
-        int overflow_size = this.size() + chars.size() - max_size;
+        int overflow_size = Math.max(0,this.size() + chars.size() - max_size);
         int new_size = Math.min(this.size() + chars.size(), max_size);
         this.ensureCapacity(new_size);
         ArrayList<TermChar> overflow = new ArrayList<>(overflow_size);
@@ -63,7 +63,7 @@ public class TermLine extends ArrayList<TermChar> {
             ArrayList<TermChar> temp = 
                 new ArrayList<>(Math.min(chars_after_insert, chars_after_pos));
             int index = position;
-            for (int i = 0; i < chars_after_insert && position < this.size(); ++i) {
+            for (int i = 0; i < chars_after_insert && index < this.size(); ++i) {
                 temp.add(this.get(index));
                 index++;
             }
@@ -94,7 +94,7 @@ public class TermLine extends ArrayList<TermChar> {
             ){
         //because we overwrite only possible overflow is in the chars array.
 
-        int overflow_count = position + chars.size() - max_size;
+        int overflow_count = Math.max(0,position + chars.size() - max_size);
         ArrayList<TermChar> overflow = new ArrayList<>(overflow_count);
         if (overflow_count > 0){
             for(int i = chars.size() - overflow_count; i < chars.size(); ++i) {
